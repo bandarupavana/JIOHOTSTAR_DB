@@ -1,0 +1,439 @@
+mysql> SELECT * FROM Languages;
++-------------+---------------+---------------+
+| language_id | language_name | language_code |
++-------------+---------------+---------------+
+|           1 | Telugu        | te            |
+|           2 | Hindi         | hi            |
+|           3 | Tamil         | ta            |
+|           4 | Malayalam     | ml            |
+|           5 | Kannada       | kn            |
+|           6 | English       | en            |
+|           7 | Korean        | ko            |
+|           8 | Chinese       | zh            |
+|           9 | Japanese      | ja            |
+|          10 | Thai          | th            |
+|          11 | French        | fr            |
+|          12 | Spanish       | es            |
+|          13 | German        | de            |
+|          14 | Bengali       | bn            |
+|          15 | Marathi       | mr            |
++-------------+---------------+---------------+
+15 rows in set (0.00 sec)
+
+mysql> USE JioHotstar_DB;
+Database changed
+mysql>
+mysql> -- 1. Users
+mysql> SELECT * FROM Users;
++---------+-----------------+--------------------+--------------+---------------------+----------------+
+| user_id | full_name       | email              | phone_number | registration_date   | account_status |
++---------+-----------------+--------------------+--------------+---------------------+----------------+
+|       1 | Arjun Kumar     | arjun@gmail.com    | 9876500001   | 2026-01-10 10:00:00 | Active         |
+|       2 | Priya Sharma    | priya@gmail.com    | 9876500002   | 2026-01-15 11:30:00 | Active         |
+|       3 | Rahul Reddy     | rahul@gmail.com    | 9876500003   | 2026-02-01 09:15:00 | Active         |
+|       4 | Sneha Patel     | sneha@gmail.com    | 9876500004   | 2026-02-12 12:00:00 | Active         |
+|       5 | David Thomas    | david@gmail.com    | 9876500005   | 2026-03-05 14:20:00 | Active         |
+|       6 | Meera Nair      | meera@gmail.com    | 9876500006   | 2026-03-10 16:00:00 | Active         |
+|       7 | Karthik Rao     | karthik@gmail.com  | 9876500007   | 2026-04-01 10:30:00 | Active         |
+|       8 | Ananya Das      | ananya@gmail.com   | 9876500008   | 2026-04-15 13:00:00 | Inactive       |
+|       9 | Vikram Singh    | vikram@gmail.com   | 9876500009   | 2026-05-01 08:45:00 | Active         |
+|      10 | Isabella Martin | isabella@gmail.com | 9876500010   | 2026-05-20 17:00:00 | Active         |
++---------+-----------------+--------------------+--------------+---------------------+----------------+
+10 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 2. Profiles
+mysql> SELECT * FROM Profiles;
++------------+---------+-----------------------+--------------+-----------------+---------------------+
+| profile_id | user_id | preferred_language_id | profile_name | is_kids_profile | created_at          |
++------------+---------+-----------------------+--------------+-----------------+---------------------+
+|          1 |       1 |                     1 | Arjun        |               0 | 2026-01-10 10:10:00 |
+|          2 |       1 |                     2 | Arjun Kids   |               1 | 2026-01-10 10:15:00 |
+|          3 |       2 |                     7 | Priya        |               0 | 2026-01-15 11:40:00 |
+|          4 |       2 |                     6 | Family       |               0 | 2026-01-15 11:45:00 |
+|          5 |       3 |                     1 | Rahul        |               0 | 2026-02-01 09:30:00 |
+|          6 |       4 |                     8 | Sneha        |               0 | 2026-02-12 12:15:00 |
+|          7 |       5 |                     6 | David        |               0 | 2026-03-05 14:30:00 |
+|          8 |       6 |                     4 | Meera        |               0 | 2026-03-10 16:15:00 |
+|          9 |       7 |                     9 | Karthik      |               0 | 2026-04-01 10:45:00 |
+|         10 |       8 |                    10 | Ananya       |               0 | 2026-04-15 13:15:00 |
+|         11 |       9 |                    12 | Vikram       |               0 | 2026-05-01 09:00:00 |
+|         12 |      10 |                    11 | Isabella     |               0 | 2026-05-20 17:15:00 |
++------------+---------+-----------------------+--------------+-----------------+---------------------+
+12 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 3. Plans
+mysql> SELECT * FROM Plans;
++---------+----------------+---------------+---------+--------------+---------------+--------------+-------------+
+| plan_id | plan_name      | billing_cycle | price   | device_limit | video_quality | ads_included | plan_status |
++---------+----------------+---------------+---------+--------------+---------------+--------------+-------------+
+|       1 | Mobile         | Monthly       |  149.00 |            1 | SD            |            1 | Active      |
+|       2 | Super          | Monthly       |  299.00 |            2 | Full HD       |            1 | Active      |
+|       3 | Premium        | Monthly       |  499.00 |            4 | 4K            |            0 | Active      |
+|       4 | Mobile Annual  | Yearly        |  899.00 |            1 | SD            |            1 | Active      |
+|       5 | Super Annual   | Yearly        | 1499.00 |            2 | Full HD       |            1 | Active      |
+|       6 | Premium Annual | Yearly        | 2999.00 |            4 | 4K            |            0 | Active      |
++---------+----------------+---------------+---------+--------------+---------------+--------------+-------------+
+6 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 4. Subscriptions
+mysql> SELECT * FROM Subscriptions;
++-----------------+---------+---------+------------+------------+---------------------+
+| subscription_id | user_id | plan_id | start_date | end_date   | subscription_status |
++-----------------+---------+---------+------------+------------+---------------------+
+|               1 |       1 |       3 | 2026-01-10 | 2027-01-09 | Active              |
+|               2 |       2 |       2 | 2026-01-15 | 2027-01-14 | Active              |
+|               3 |       3 |       1 | 2026-02-01 | 2026-03-01 | Expired             |
+|               4 |       4 |       3 | 2026-02-12 | 2027-02-11 | Active              |
+|               5 |       5 |       5 | 2026-03-05 | 2027-03-04 | Active              |
+|               6 |       6 |       2 | 2026-03-10 | 2026-04-10 | Expired             |
+|               7 |       7 |       6 | 2026-04-01 | 2027-03-31 | Active              |
+|               8 |       8 |       1 | 2026-04-15 | 2026-05-15 | Expired             |
+|               9 |       9 |       4 | 2026-05-01 | 2027-04-30 | Active              |
+|              10 |      10 |       3 | 2026-05-20 | 2027-05-19 | Active              |
++-----------------+---------+---------+------------+------------+---------------------+
+10 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 5. Payments
+mysql> SELECT * FROM Payments;
++------------+-----------------+---------+---------------------+----------------+----------------+-----------------------+
+| payment_id | subscription_id | amount  | payment_date        | payment_method | payment_status | transaction_reference |
++------------+-----------------+---------+---------------------+----------------+----------------+-----------------------+
+|          1 |               1 |  499.00 | 2026-01-10 10:05:00 | UPI            | Success        | TXN1001               |
+|          2 |               2 |  299.00 | 2026-01-15 11:35:00 | Card           | Success        | TXN1002               |
+|          3 |               3 |  149.00 | 2026-02-01 09:20:00 | UPI            | Success        | TXN1003               |
+|          4 |               4 |  499.00 | 2026-02-12 12:05:00 | Net Banking    | Success        | TXN1004               |
+|          5 |               5 | 1499.00 | 2026-03-05 14:25:00 | UPI            | Success        | TXN1005               |
+|          6 |               6 |  299.00 | 2026-03-10 16:05:00 | Card           | Success        | TXN1006               |
+|          7 |               7 | 2999.00 | 2026-04-01 10:35:00 | UPI            | Success        | TXN1007               |
+|          8 |               8 |  149.00 | 2026-04-15 13:05:00 | Card           | Failed         | TXN1008               |
+|          9 |               9 |  899.00 | 2026-05-01 08:50:00 | UPI            | Success        | TXN1009               |
+|         10 |              10 |  499.00 | 2026-05-20 17:05:00 | Card           | Success        | TXN1010               |
++------------+-----------------+---------+---------------------+----------------+----------------+-----------------------+
+10 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 6. Content
+mysql> SELECT * FROM Content;
++------------+-------------+----------------------------+------------------------------------------------------------------------+--------------+--------------+------------------+-----------------+------------+----------------+
+| content_id | language_id | title                      | description                                                            | content_type | release_year | duration_minutes | maturity_rating | is_premium | content_status |
++------------+-------------+----------------------------+------------------------------------------------------------------------+--------------+--------------+------------------+-----------------+------------+----------------+
+|          1 |           7 | Crash Landing on You       | A South Korean heiress lands in North Korea and meets an army officer. | Series       |         2019 |             NULL | 13+             |          1 | Active         |
+|          2 |           7 | Business Proposal          | A woman goes on a blind date and meets her company CEO.                | Series       |         2022 |             NULL | 13+             |          1 | Active         |
+|          3 |           7 | Queen of Tears             | A married couple faces relationship challenges.                        | Series       |         2024 |             NULL | 13+             |          1 | Active         |
+|          4 |           7 | Goblin                     | An immortal being searches for a human bride.                          | Series       |         2016 |             NULL | 13+             |          1 | Active         |
+|          5 |           8 | The Wandering Earth        | Humanity attempts to move Earth away from an expanding Sun.            | Movie        |         2019 |              125 | 13+             |          1 | Active         |
+|          6 |           8 | Hi Mom                     | A woman travels back in time to meet her mother.                       | Movie        |         2021 |              128 | U               |          0 | Active         |
+|          7 |           9 | Your Name                  | Two teenagers mysteriously begin switching bodies.                     | Movie        |         2016 |              106 | U               |          0 | Active         |
+|          8 |           9 | Spirited Away              | A young girl enters a mysterious world of spirits.                     | Movie        |         2001 |              125 | U               |          0 | Active         |
+|          9 |          10 | Bad Genius                 | Students become involved in an examination cheating scheme.            | Movie        |         2017 |              130 | 13+             |          0 | Active         |
+|         10 |          11 | The Intouchables           | An unlikely friendship develops between two men.                       | Movie        |         2011 |              112 | 13+             |          0 | Active         |
+|         11 |          12 | The Invisible Guest        | A businessman tries to prove his innocence.                            | Movie        |         2016 |              106 | 16+             |          1 | Active         |
+|         12 |          13 | Good Bye Lenin!            | A son protects his mother from political changes.                      | Movie        |         2003 |              121 | 13+             |          0 | Active         |
+|         13 |           6 | Inception                  | A thief enters dreams to extract and plant information.                | Movie        |         2010 |              148 | 13+             |          1 | Active         |
+|         14 |           2 | Dangal                     | A father trains his daughters to become professional wrestlers.        | Movie        |         2016 |              161 | U               |          0 | Active         |
+|         15 |           1 | Mahanati                   | A biographical drama about a celebrated Indian actress.                | Movie        |         2018 |              177 | U               |          0 | Active         |
+|         16 |           3 | Vikram                     | An investigation uncovers a dangerous criminal network.                | Movie        |         2022 |              175 | 16+             |          1 | Active         |
+|         17 |           4 | Drishyam                   | A father tries to protect his family.                                  | Movie        |         2013 |              160 | 13+             |          0 | Active         |
+|         18 |           5 | Kantara                    | A village story involving tradition and faith.                         | Movie        |         2022 |              148 | 16+             |          1 | Active         |
+|         19 |           6 | Cricket World Cup Live     | Live coverage of an international cricket event.                       | Live Sports  |         2026 |             NULL | U               |          1 | Active         |
+|         20 |           6 | Football Championship Live | Live coverage of a football championship.                              | Live Sports  |         2026 |             NULL | U               |          1 | Active         |
+|         21 |           6 | Tennis Grand Slam Live     | Live coverage of a tennis championship.                                | Live Sports  |         2026 |             NULL | U               |          1 | Active         |
+|         22 |           1 | RRR                        | Two revolutionaries fight for freedom and friendship.                  | Movie        |         2022 |              187 | 13+             |          1 | Active         |
+|         23 |           2 | 3 Idiots                   | Three engineering students challenge traditional education.            | Movie        |         2009 |              170 | U               |          0 | Active         |
+|         24 |           6 | Planet Earth               | A documentary exploring wildlife and natural habitats.                 | Series       |         2006 |             NULL | U               |          0 | Active         |
++------------+-------------+----------------------------+------------------------------------------------------------------------+--------------+--------------+------------------+-----------------+------------+----------------+
+24 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 7. Genres
+mysql> SELECT * FROM Genres;
++----------+-------------+----------------------------------------+
+| genre_id | genre_name  | description                            |
++----------+-------------+----------------------------------------+
+|        1 | Romance     | Romantic stories and relationships     |
+|        2 | Drama       | Emotional and character-driven stories |
+|        3 | Comedy      | Humorous entertainment                 |
+|        4 | Action      | Action-packed entertainment            |
+|        5 | Thriller    | Suspense and mystery                   |
+|        6 | Sci-Fi      | Science fiction                        |
+|        7 | Animation   | Animated films and series              |
+|        8 | Adventure   | Adventure-based stories                |
+|        9 | Sports      | Sports-related entertainment           |
+|       10 | Documentary | Non-fiction educational content        |
+|       11 | Biography   | Stories based on real people           |
+|       12 | Family      | Family-friendly entertainment          |
++----------+-------------+----------------------------------------+
+12 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 8. Content_Genres
+mysql> SELECT * FROM Content_Genres;
++------------+----------+
+| content_id | genre_id |
++------------+----------+
+|          1 |        1 |
+|          2 |        1 |
+|          3 |        1 |
+|          4 |        1 |
+|          7 |        1 |
+|          1 |        2 |
+|          3 |        2 |
+|          6 |        2 |
+|          9 |        2 |
+|         10 |        2 |
+|         11 |        2 |
+|         12 |        2 |
+|         15 |        2 |
+|         17 |        2 |
+|         22 |        2 |
+|         23 |        2 |
+|          2 |        3 |
+|          6 |        3 |
+|         10 |        3 |
+|         12 |        3 |
+|         23 |        3 |
+|         13 |        4 |
+|         16 |        4 |
+|         18 |        4 |
+|         22 |        4 |
+|          9 |        5 |
+|         11 |        5 |
+|         16 |        5 |
+|         17 |        5 |
+|          5 |        6 |
+|         13 |        6 |
+|          7 |        7 |
+|          8 |        7 |
+|          4 |        8 |
+|          5 |        8 |
+|          8 |        8 |
+|         18 |        8 |
+|         14 |        9 |
+|         19 |        9 |
+|         20 |        9 |
+|         21 |        9 |
+|         24 |       10 |
+|         14 |       11 |
+|         15 |       11 |
+|         24 |       12 |
++------------+----------+
+45 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 9. Languages
+mysql> SELECT * FROM Languages;
++-------------+---------------+---------------+
+| language_id | language_name | language_code |
++-------------+---------------+---------------+
+|           1 | Telugu        | te            |
+|           2 | Hindi         | hi            |
+|           3 | Tamil         | ta            |
+|           4 | Malayalam     | ml            |
+|           5 | Kannada       | kn            |
+|           6 | English       | en            |
+|           7 | Korean        | ko            |
+|           8 | Chinese       | zh            |
+|           9 | Japanese      | ja            |
+|          10 | Thai          | th            |
+|          11 | French        | fr            |
+|          12 | Spanish       | es            |
+|          13 | German        | de            |
+|          14 | Bengali       | bn            |
+|          15 | Marathi       | mr            |
++-------------+---------------+---------------+
+15 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 10. Content_Languages
+mysql> SELECT * FROM Content_Languages;
++------------+-------------+
+| content_id | language_id |
++------------+-------------+
+|         13 |           1 |
+|         15 |           1 |
+|         22 |           1 |
+|          1 |           2 |
+|          2 |           2 |
+|          3 |           2 |
+|          5 |           2 |
+|          7 |           2 |
+|          9 |           2 |
+|         11 |           2 |
+|         13 |           2 |
+|         14 |           2 |
+|         15 |           2 |
+|         16 |           2 |
+|         17 |           2 |
+|         18 |           2 |
+|         22 |           2 |
+|         23 |           2 |
+|         16 |           3 |
+|         17 |           4 |
+|         18 |           5 |
+|          1 |           6 |
+|          2 |           6 |
+|          3 |           6 |
+|          4 |           6 |
+|          5 |           6 |
+|          6 |           6 |
+|          7 |           6 |
+|          8 |           6 |
+|          9 |           6 |
+|         10 |           6 |
+|         11 |           6 |
+|         12 |           6 |
+|         13 |           6 |
+|         14 |           6 |
+|         15 |           6 |
+|         16 |           6 |
+|         18 |           6 |
+|         19 |           6 |
+|         20 |           6 |
+|         21 |           6 |
+|         22 |           6 |
+|         23 |           6 |
+|         24 |           6 |
+|          1 |           7 |
+|          2 |           7 |
+|          3 |           7 |
+|          4 |           7 |
+|          5 |           8 |
+|          6 |           8 |
+|          7 |           9 |
+|          8 |           9 |
+|          9 |          10 |
+|         10 |          11 |
+|         11 |          12 |
+|         12 |          13 |
++------------+-------------+
+56 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 11. Seasons
+mysql> SELECT * FROM Seasons;
++-----------+------------+---------------+---------------------------------+
+| season_id | content_id | season_number | season_title                    |
++-----------+------------+---------------+---------------------------------+
+|         1 |          1 |             1 | Crash Landing on You - Season 1 |
+|         2 |          2 |             1 | Business Proposal - Season 1    |
+|         3 |          3 |             1 | Queen of Tears - Season 1       |
+|         4 |          4 |             1 | Goblin - Season 1               |
+|         5 |         24 |             1 | Planet Earth - Season 1         |
++-----------+------------+---------------+---------------------------------+
+5 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 12. Episodes
+mysql> SELECT * FROM Episodes;
++------------+-----------+----------------+----------------------------+------------------+
+| episode_id | season_id | episode_number | episode_title              | duration_minutes |
++------------+-----------+----------------+----------------------------+------------------+
+|          1 |         1 |              1 | An Unexpected Landing      |               72 |
+|          2 |         1 |              2 | A New World                |               75 |
+|          3 |         1 |              3 | The Secret                 |               78 |
+|          4 |         2 |              1 | The Blind Date             |               60 |
+|          5 |         2 |              2 | The CEO                    |               62 |
+|          6 |         2 |              3 | A Complicated Relationship |               61 |
+|          7 |         3 |              1 | The Married Couple         |               75 |
+|          8 |         3 |              2 | A Difficult Situation      |               78 |
+|          9 |         4 |              1 | The Immortal               |               70 |
+|         10 |         4 |              2 | The Bride                  |               72 |
+|         11 |         5 |              1 | From Pole to Pole          |               50 |
+|         12 |         5 |              2 | Mountains                  |               50 |
++------------+-----------+----------------+----------------------------+------------------+
+12 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 13. Sports
+mysql> SELECT * FROM Sports;
++----------+------------+
+| sport_id | sport_name |
++----------+------------+
+|        5 | Badminton  |
+|        1 | Cricket    |
+|        2 | Football   |
+|        4 | Kabaddi    |
+|        3 | Tennis     |
++----------+------------+
+5 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 14. Sports_Content
+mysql> SELECT * FROM Sports_Content;
++------------------+------------+----------+-------------------------------------+------------+------------+------------------+----------------+------------------+
+| sport_content_id | content_id | sport_id | event_name                          | event_date | start_time | duration_minutes | venue          | streaming_status |
++------------------+------------+----------+-------------------------------------+------------+------------+------------------+----------------+------------------+
+|                1 |         19 |        1 | International Cricket Championship  | 2026-12-20 | 14:00:00   |              240 | Mumbai Stadium | Upcoming         |
+|                2 |         20 |        2 | International Football Championship | 2026-12-21 | 19:30:00   |              120 | Delhi Stadium  | Upcoming         |
+|                3 |         21 |        3 | International Tennis Championship   | 2026-12-22 | 16:00:00   |              180 | London Arena   | Upcoming         |
++------------------+------------+----------+-------------------------------------+------------+------------+------------------+----------------+------------------+
+3 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 15. Viewing_History
+mysql> SELECT * FROM Viewing_History;
++------------+------------+------------+------------+---------------------+------------------------+
+| history_id | profile_id | content_id | episode_id | watch_date          | watch_duration_minutes |
++------------+------------+------------+------------+---------------------+------------------------+
+|          1 |          1 |         13 |       NULL | 2026-06-01 20:00:00 |                    120 |
+|          2 |          3 |       NULL |          1 | 2026-06-02 19:00:00 |                     65 |
+|          3 |          3 |       NULL |          2 | 2026-06-03 19:30:00 |                     70 |
+|          4 |          4 |         10 |       NULL | 2026-06-04 21:00:00 |                    112 |
+|          5 |          5 |         15 |       NULL | 2026-06-05 20:00:00 |                    150 |
+|          6 |          6 |          5 |       NULL | 2026-06-06 18:00:00 |                    100 |
+|          7 |          7 |         14 |       NULL | 2026-06-07 20:00:00 |                    160 |
+|          8 |          8 |       NULL |         11 | 2026-06-08 17:00:00 |                     45 |
+|          9 |          9 |          7 |       NULL | 2026-06-09 21:00:00 |                    106 |
+|         10 |         10 |          9 |       NULL | 2026-06-10 19:00:00 |                    130 |
+|         11 |          1 |       NULL |          4 | 2026-06-11 20:00:00 |                     55 |
+|         12 |          3 |         11 |       NULL | 2026-06-12 21:00:00 |                     95 |
+|         13 |          5 |         22 |       NULL | 2026-06-13 20:00:00 |                    170 |
+|         14 |          7 |       NULL |          7 | 2026-06-14 19:00:00 |                     70 |
+|         15 |          9 |         18 |       NULL | 2026-06-15 20:00:00 |                    140 |
+|         16 |          4 |         19 |       NULL | 2026-06-16 14:00:00 |                     90 |
++------------+------------+------------+------------+---------------------+------------------------+
+16 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 16. Watchlist
+mysql> SELECT * FROM Watchlist;
++--------------+------------+------------+---------------------+
+| watchlist_id | profile_id | content_id | added_date          |
++--------------+------------+------------+---------------------+
+|            1 |          1 |          1 | 2026-06-01 10:00:00 |
+|            2 |          1 |          5 | 2026-06-02 11:00:00 |
+|            3 |          3 |         13 | 2026-06-03 12:00:00 |
+|            4 |          3 |          7 | 2026-06-04 13:00:00 |
+|            5 |          4 |         14 | 2026-06-05 14:00:00 |
+|            6 |          5 |          2 | 2026-06-06 15:00:00 |
+|            7 |          6 |         10 | 2026-06-07 16:00:00 |
+|            8 |          7 |         11 | 2026-06-08 17:00:00 |
+|            9 |          8 |          8 | 2026-06-09 18:00:00 |
+|           10 |          9 |         16 | 2026-06-10 19:00:00 |
+|           11 |         10 |          9 | 2026-06-11 20:00:00 |
+|           12 |          2 |         24 | 2026-06-12 21:00:00 |
++--------------+------------+------------+---------------------+
+12 rows in set (0.00 sec)
+mysql> -- 17. Ratings
+mysql> SELECT * FROM Ratings;
++-----------+------------+------------+--------------+-------------+
+| rating_id | profile_id | content_id | rating_value | rating_date |
++-----------+------------+------------+--------------+-------------+
+|         1 |          1 |         13 |          4.5 | 2026-06-01  |
+|         2 |          3 |          1 |          5.0 | 2026-06-02  |
+|         3 |          4 |         10 |          4.0 | 2026-06-03  |
+|         4 |          5 |         15 |          4.5 | 2026-06-04  |
+|         5 |          6 |          5 |          4.0 | 2026-06-05  |
+|         6 |          7 |         14 |          5.0 | 2026-06-06  |
+|         7 |          8 |          7 |          4.5 | 2026-06-07  |
+|         8 |          9 |          9 |          4.0 | 2026-06-08  |
+|         9 |         10 |         11 |          4.5 | 2026-06-09  |
+|        10 |          1 |         22 |          5.0 | 2026-06-10  |
+|        11 |          3 |          2 |          4.5 | 2026-06-11  |
+|        12 |          5 |         16 |          4.0 | 2026-06-12  |
++-----------+------------+------------+--------------+-------------+
+12 rows in set (0.00 sec)
