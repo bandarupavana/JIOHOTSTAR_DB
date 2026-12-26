@@ -1,0 +1,1407 @@
+CREATE DATABASE JioHotstar_DB;
+
+USE JioHotstar_DB;
+
+CREATE TABLE Users (
+    user_id INT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    phone_number VARCHAR(15) UNIQUE,
+    registration_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    account_status VARCHAR(20) DEFAULT 'Active'
+);
+
+CREATE TABLE Languages (
+    language_id INT PRIMARY KEY,
+    language_name VARCHAR(50) NOT NULL UNIQUE,
+    language_code VARCHAR(10) NOT NULL UNIQUE
+);
+
+CREATE TABLE Profiles (
+    profile_id INT PRIMARY KEY,
+    user_id INT NOT NULL,
+    preferred_language_id INT,
+    profile_name VARCHAR(50) NOT NULL,
+    is_kids_profile BOOLEAN DEFAULT FALSE,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (user_id) REFERENCES Users(user_id),
+    FOREIGN KEY (preferred_language_id)
+        REFERENCES Languages(language_id)
+);
+
+CREATE TABLE Plans (
+    plan_id INT PRIMARY KEY,
+    plan_name VARCHAR(30) NOT NULL,
+    billing_cycle VARCHAR(20) NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    device_limit INT NOT NULL,
+    video_quality VARCHAR(30) NOT NULL,
+    ads_included BOOLEAN DEFAULT TRUE,
+    plan_status VARCHAR(20) DEFAULT 'Active'
+);
+
+CREATE TABLE Subscriptions (
+    subscription_id INT PRIMARY KEY,
+    user_id INT NOT NULL,
+    plan_id INT NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE,
+    subscription_status VARCHAR(20) DEFAULT 'Active',
+
+    FOREIGN KEY (user_id) REFERENCES Users(user_id),
+    FOREIGN KEY (plan_id) REFERENCES Plans(plan_id)
+);
+
+CREATE TABLE Payments (
+    payment_id INT PRIMARY KEY,
+    subscription_id INT NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    payment_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    payment_method VARCHAR(30) NOT NULL,
+    payment_status VARCHAR(20) NOT NULL,
+    transaction_reference VARCHAR(100) UNIQUE,
+
+    FOREIGN KEY (subscription_id)
+        REFERENCES Subscriptions(subscription_id)
+);
+
+CREATE TABLE Content (
+    content_id INT PRIMARY KEY,
+    language_id INT NOT NULL,
+    title VARCHAR(150) NOT NULL,
+    description TEXT,
+    content_type VARCHAR(30) NOT NULL,
+    release_year YEAR,
+    duration_minutes INT,
+    maturity_rating VARCHAR(10),
+    is_premium BOOLEAN DEFAULT FALSE,
+    content_status VARCHAR(20) DEFAULT 'Active',
+
+    FOREIGN KEY (language_id) REFERENCES Languages(language_id)
+);
+
+CREATE TABLE Genres (
+    genre_id INT PRIMARY KEY,
+    genre_name VARCHAR(50) NOT NULL UNIQUE,
+    description VARCHAR(200)
+);
+
+CREATE TABLE Content_Genres (
+    content_id INT,
+    genre_id INT,
+
+    PRIMARY KEY (content_id, genre_id),
+
+    FOREIGN KEY (content_id) REFERENCES Content(content_id),
+    FOREIGN KEY (genre_id) REFERENCES Genres(genre_id)
+);
+
+CREATE TABLE Content_Languages (
+    content_id INT,
+    language_id INT,
+
+    PRIMARY KEY (content_id, language_id),
+
+    FOREIGN KEY (content_id) REFERENCES Content(content_id),
+    FOREIGN KEY (language_id) REFERENCES Languages(language_id)
+);
+
+CREATE TABLE Seasons (
+    season_id INT PRIMARY KEY,
+    content_id INT NOT NULL,
+    season_number INT NOT NULL,
+    season_title VARCHAR(100),
+
+    FOREIGN KEY (content_id) REFERENCES Content(content_id),
+    UNIQUE (content_id, season_number)
+);
+
+CREATE TABLE Episodes (
+    episode_id INT PRIMARY KEY,
+    season_id INT NOT NULL,
+    episode_number INT NOT NULL,
+    episode_title VARCHAR(150) NOT NULL,
+    duration_minutes INT,
+
+    FOREIGN KEY (season_id) REFERENCES Seasons(season_id),
+    UNIQUE (season_id, episode_number)
+);
+
+CREATE TABLE Sports (
+    sport_id INT PRIMARY KEY,
+    sport_name VARCHAR(50) NOT NULL UNIQUE
+);
+
+CREATE TABLE Sports_Content (
+    sport_content_id INT PRIMARY KEY,
+    content_id INT NOT NULL UNIQUE,
+    sport_id INT NOT NULL,
+    event_name VARCHAR(150) NOT NULL,
+    event_date DATE NOT NULL,
+    start_time TIME NOT NULL,
+    duration_minutes INT NOT NULL,
+    venue VARCHAR(100),
+    streaming_status VARCHAR(30) NOT NULL,
+
+    FOREIGN KEY (content_id) REFERENCES Content(content_id),
+    FOREIGN KEY (sport_id) REFERENCES Sports(sport_id)
+);
+
+CREATE TABLE Viewing_History (
+    history_id INT PRIMARY KEY,
+    profile_id INT NOT NULL,
+    content_id INT,
+    episode_id INT,
+    watch_date DATETIME NOT NULL,
+    watch_duration_minutes INT NOT NULL,
+
+    FOREIGN KEY (profile_id) REFERENCES Profiles(profile_id),
+    FOREIGN KEY (content_id) REFERENCES Content(content_id),
+    FOREIGN KEY (episode_id) REFERENCES Episodes(episode_id),
+
+    CHECK (
+        (content_id IS NOT NULL AND episode_id IS NULL)
+        OR
+        (content_id IS NULL AND episode_id IS NOT NULL)
+    )
+);
+
+CREATE TABLE Watchlist (
+    watchlist_id INT PRIMARY KEY,
+    profile_id INT NOT NULL,
+    content_id INT NOT NULL,
+    added_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (profile_id) REFERENCES Profiles(profile_id),
+    FOREIGN KEY (content_id) REFERENCES Content(content_id),
+
+    UNIQUE (profile_id, content_id)
+);
+
+-- ==========================================================================================
+INSERT INTO Users VALUES
+(1,'Arjun Kumar','arjun@gmail.com','9876500001','2026-01-10 10:00:00','Active'),
+(2,'Priya Sharma','priya@gmail.com','9876500002','2026-01-15 11:30:00','Active'),
+(3,'Rahul Reddy','rahul@gmail.com','9876500003','2026-02-01 09:15:00','Active'),
+(4,'Sneha Patel','sneha@gmail.com','9876500004','2026-02-12 12:00:00','Active'),
+(5,'David Thomas','david@gmail.com','9876500005','2026-03-05 14:20:00','Active'),
+(6,'Meera Nair','meera@gmail.com','9876500006','2026-03-10 16:00:00','Active'),
+(7,'Karthik Rao','karthik@gmail.com','9876500007','2026-04-01 10:30:00','Active'),
+(8,'Ananya Das','ananya@gmail.com','9876500008','2026-04-15 13:00:00','Inactive'),
+(9,'Vikram Singh','vikram@gmail.com','9876500009','2026-05-01 08:45:00','Active'),
+(10,'Isabella Martin','isabella@gmail.com','9876500010','2026-05-20 17:00:00','Active');
+
+INSERT INTO Languages VALUES
+(1,'Telugu','te'),
+(2,'Hindi','hi'),
+(3,'Tamil','ta'),
+(4,'Malayalam','ml'),
+(5,'Kannada','kn'),
+(6,'English','en'),
+(7,'Korean','ko'),
+(8,'Chinese','zh'),
+(9,'Japanese','ja'),
+(10,'Thai','th'),
+(11,'French','fr'),
+(12,'Spanish','es'),
+(13,'German','de'),
+(14,'Bengali','bn'),
+(15,'Marathi','mr');
+
+INSERT INTO Profiles VALUES
+(1,1,1,'Arjun',FALSE,'2026-01-10 10:10:00'),
+(2,1,2,'Arjun Kids',TRUE,'2026-01-10 10:15:00'),
+(3,2,7,'Priya',FALSE,'2026-01-15 11:40:00'),
+(4,2,6,'Family',FALSE,'2026-01-15 11:45:00'),
+(5,3,1,'Rahul',FALSE,'2026-02-01 09:30:00'),
+(6,4,8,'Sneha',FALSE,'2026-02-12 12:15:00'),
+(7,5,6,'David',FALSE,'2026-03-05 14:30:00'),
+(8,6,4,'Meera',FALSE,'2026-03-10 16:15:00'),
+(9,7,9,'Karthik',FALSE,'2026-04-01 10:45:00'),
+(10,8,10,'Ananya',FALSE,'2026-04-15 13:15:00'),
+(11,9,12,'Vikram',FALSE,'2026-05-01 09:00:00'),
+(12,10,11,'Isabella',FALSE,'2026-05-20 17:15:00');
+
+INSERT INTO Plans VALUES
+(1,'Mobile','Monthly',149.00,1,'SD',TRUE,'Active'),
+(2,'Super','Monthly',299.00,2,'Full HD',TRUE,'Active'),
+(3,'Premium','Monthly',499.00,4,'4K',FALSE,'Active'),
+(4,'Mobile Annual','Yearly',899.00,1,'SD',TRUE,'Active'),
+(5,'Super Annual','Yearly',1499.00,2,'Full HD',TRUE,'Active'),
+(6,'Premium Annual','Yearly',2999.00,4,'4K',FALSE,'Active');
+
+INSERT INTO Subscriptions VALUES
+(1,1,3,'2026-01-10','2027-01-09','Active'),
+(2,2,2,'2026-01-15','2027-01-14','Active'),
+(3,3,1,'2026-02-01','2026-03-01','Expired'),
+(4,4,3,'2026-02-12','2027-02-11','Active'),
+(5,5,5,'2026-03-05','2027-03-04','Active'),
+(6,6,2,'2026-03-10','2026-04-10','Expired'),
+(7,7,6,'2026-04-01','2027-03-31','Active'),
+(8,8,1,'2026-04-15','2026-05-15','Expired'),
+(9,9,4,'2026-05-01','2027-04-30','Active'),
+(10,10,3,'2026-05-20','2027-05-19','Active');
+
+
+INSERT INTO Payments VALUES
+(1,1,499.00,'2026-01-10 10:05:00','UPI','Success','TXN1001'),
+(2,2,299.00,'2026-01-15 11:35:00','Card','Success','TXN1002'),
+(3,3,149.00,'2026-02-01 09:20:00','UPI','Success','TXN1003'),
+(4,4,499.00,'2026-02-12 12:05:00','Net Banking','Success','TXN1004'),
+(5,5,1499.00,'2026-03-05 14:25:00','UPI','Success','TXN1005'),
+(6,6,299.00,'2026-03-10 16:05:00','Card','Success','TXN1006'),
+(7,7,2999.00,'2026-04-01 10:35:00','UPI','Success','TXN1007'),
+(8,8,149.00,'2026-04-15 13:05:00','Card','Failed','TXN1008'),
+(9,9,899.00,'2026-05-01 08:50:00','UPI','Success','TXN1009'),
+(10,10,499.00,'2026-05-20 17:05:00','Card','Success','TXN1010');
+
+INSERT INTO Content VALUES
+(1,7,'Crash Landing on You','A South Korean heiress lands in North Korea and meets an army officer.','Series',2019,NULL,'13+',TRUE,'Active'),
+(2,7,'Business Proposal','A woman goes on a blind date and meets her company CEO.','Series',2022,NULL,'13+',TRUE,'Active'),
+(3,7,'Queen of Tears','A married couple faces relationship challenges.','Series',2024,NULL,'13+',TRUE,'Active'),
+(4,7,'Goblin','An immortal being searches for a human bride.','Series',2016,NULL,'13+',TRUE,'Active'),
+(5,8,'The Wandering Earth','Humanity attempts to move Earth away from an expanding Sun.','Movie',2019,125,'13+',TRUE,'Active'),
+(6,8,'Hi Mom','A woman travels back in time to meet her mother.','Movie',2021,128,'U',FALSE,'Active'),
+(7,9,'Your Name','Two teenagers mysteriously begin switching bodies.','Movie',2016,106,'U',FALSE,'Active'),
+(8,9,'Spirited Away','A young girl enters a mysterious world of spirits.','Movie',2001,125,'U',FALSE,'Active'),
+(9,10,'Bad Genius','Students become involved in an examination cheating scheme.','Movie',2017,130,'13+',FALSE,'Active'),
+(10,11,'The Intouchables','An unlikely friendship develops between two men.','Movie',2011,112,'13+',FALSE,'Active'),
+(11,12,'The Invisible Guest','A businessman tries to prove his innocence.','Movie',2016,106,'16+',TRUE,'Active'),
+(12,13,'Good Bye Lenin!','A son protects his mother from political changes.','Movie',2003,121,'13+',FALSE,'Active'),
+(13,6,'Inception','A thief enters dreams to extract and plant information.','Movie',2010,148,'13+',TRUE,'Active'),
+(14,2,'Dangal','A father trains his daughters to become professional wrestlers.','Movie',2016,161,'U',FALSE,'Active'),
+(15,1,'Mahanati','A biographical drama about a celebrated Indian actress.','Movie',2018,177,'U',FALSE,'Active'),
+(16,3,'Vikram','An investigation uncovers a dangerous criminal network.','Movie',2022,175,'16+',TRUE,'Active'),
+(17,4,'Drishyam','A father tries to protect his family.','Movie',2013,160,'13+',FALSE,'Active'),
+(18,5,'Kantara','A village story involving tradition and faith.','Movie',2022,148,'16+',TRUE,'Active'),
+(19,6,'Cricket World Cup Live','Live coverage of an international cricket event.','Live Sports',2026,NULL,'U',TRUE,'Active'),
+(20,6,'Football Championship Live','Live coverage of a football championship.','Live Sports',2026,NULL,'U',TRUE,'Active'),
+(21,6,'Tennis Grand Slam Live','Live coverage of a tennis championship.','Live Sports',2026,NULL,'U',TRUE,'Active'),
+(22,1,'RRR','Two revolutionaries fight for freedom and friendship.','Movie',2022,187,'13+',TRUE,'Active'),
+(23,2,'3 Idiots','Three engineering students challenge traditional education.','Movie',2009,170,'U',FALSE,'Active'),
+(24,6,'Planet Earth','A documentary exploring wildlife and natural habitats.','Series',2006,NULL,'U',FALSE,'Active');
+
+INSERT INTO Genres VALUES
+(1,'Romance','Romantic stories and relationships'),
+(2,'Drama','Emotional and character-driven stories'),
+(3,'Comedy','Humorous entertainment'),
+(4,'Action','Action-packed entertainment'),
+(5,'Thriller','Suspense and mystery'),
+(6,'Sci-Fi','Science fiction'),
+(7,'Animation','Animated films and series'),
+(8,'Adventure','Adventure-based stories'),
+(9,'Sports','Sports-related entertainment'),
+(10,'Documentary','Non-fiction educational content'),
+(11,'Biography','Stories based on real people'),
+(12,'Family','Family-friendly entertainment');
+
+INSERT INTO Content_Genres VALUES
+(1,1),(1,2),
+(2,1),(2,3),
+(3,1),(3,2),
+(4,1),(4,8),
+(5,6),(5,8),
+(6,2),(6,3),
+(7,1),(7,7),
+(8,7),(8,8),
+(9,5),(9,2),
+(10,2),(10,3),
+(11,5),(11,2),
+(12,2),(12,3),
+(13,4),(13,6),
+(14,9),(14,11),
+(15,2),(15,11),
+(16,4),(16,5),
+(17,5),(17,2),
+(18,4),(18,8),
+(19,9),(20,9),(21,9),
+(22,4),(22,2),
+(23,3),(23,2),
+(24,10),(24,12);
+
+INSERT INTO Content_Languages VALUES
+-- Korean dramas
+(1,7),(1,6),(1,2),
+(2,7),(2,6),(2,2),
+(3,7),(3,6),(3,2),
+(4,7),(4,6),
+
+-- Chinese movies
+(5,8),(5,6),(5,2),
+(6,8),(6,6),
+
+-- Japanese movies
+(7,9),(7,6),(7,2),
+(8,9),(8,6),
+
+-- Thai movie
+(9,10),(9,6),(9,2),
+
+-- French movie
+(10,11),(10,6),
+
+-- Spanish movie
+(11,12),(11,6),(11,2),
+
+-- German movie
+(12,13),(12,6),
+
+-- English content
+(13,6),(13,2),(13,1),
+(19,6),(20,6),(21,6),(24,6),
+
+-- Indian content
+(14,2),(14,6),
+(15,1),(15,2),(15,6),
+(16,3),(16,2),(16,6),
+(17,4),(17,2),
+(18,5),(18,2),(18,6),
+(22,1),(22,2),(22,6),
+(23,2),(23,6);
+
+INSERT INTO Seasons VALUES
+(1,1,1,'Crash Landing on You - Season 1'),
+(2,2,1,'Business Proposal - Season 1'),
+(3,3,1,'Queen of Tears - Season 1'),
+(4,4,1,'Goblin - Season 1'),
+(5,24,1,'Planet Earth - Season 1');
+
+INSERT INTO Episodes VALUES
+(1,1,1,'An Unexpected Landing',72),
+(2,1,2,'A New World',75),
+(3,1,3,'The Secret',78),
+(4,2,1,'The Blind Date',60),
+(5,2,2,'The CEO',62),
+(6,2,3,'A Complicated Relationship',61),
+(7,3,1,'The Married Couple',75),
+(8,3,2,'A Difficult Situation',78),
+(9,4,1,'The Immortal',70),
+(10,4,2,'The Bride',72),
+(11,5,1,'From Pole to Pole',50),
+(12,5,2,'Mountains',50);
+
+INSERT INTO Sports VALUES
+(1,'Cricket'),
+(2,'Football'),
+(3,'Tennis'),
+(4,'Kabaddi'),
+(5,'Badminton');
+
+INSERT INTO Sports_Content VALUES
+(1,19,1,'International Cricket Championship','2026-12-20','14:00:00',240,'Mumbai Stadium','Upcoming'),
+(2,20,2,'International Football Championship','2026-12-21','19:30:00',120,'Delhi Stadium','Upcoming'),
+(3,21,3,'International Tennis Championship','2026-12-22','16:00:00',180,'London Arena','Upcoming');
+
+INSERT INTO Viewing_History VALUES
+(1,1,13,NULL,'2026-06-01 20:00:00',120),
+(2,3,NULL,1,'2026-06-02 19:00:00',65),
+(3,3,NULL,2,'2026-06-03 19:30:00',70),
+(4,4,10,NULL,'2026-06-04 21:00:00',112),
+(5,5,15,NULL,'2026-06-05 20:00:00',150),
+(6,6,5,NULL,'2026-06-06 18:00:00',100),
+(7,7,14,NULL,'2026-06-07 20:00:00',160),
+(8,8,NULL,11,'2026-06-08 17:00:00',45),
+(9,9,7,NULL,'2026-06-09 21:00:00',106),
+(10,10,9,NULL,'2026-06-10 19:00:00',130),
+(11,1,NULL,4,'2026-06-11 20:00:00',55),
+(12,3,11,NULL,'2026-06-12 21:00:00',95),
+(13,5,22,NULL,'2026-06-13 20:00:00',170),
+(14,7,NULL,7,'2026-06-14 19:00:00',70),
+(15,9,18,NULL,'2026-06-15 20:00:00',140),
+(16,4,19,NULL,'2026-06-16 14:00:00',90);
+
+INSERT INTO Watchlist VALUES
+(1,1,1,'2026-06-01 10:00:00'),
+(2,1,5,'2026-06-02 11:00:00'),
+(3,3,13,'2026-06-03 12:00:00'),
+(4,3,7,'2026-06-04 13:00:00'),
+(5,4,14,'2026-06-05 14:00:00'),
+(6,5,2,'2026-06-06 15:00:00'),
+(7,6,10,'2026-06-07 16:00:00'),
+(8,7,11,'2026-06-08 17:00:00'),
+(9,8,8,'2026-06-09 18:00:00'),
+(10,9,16,'2026-06-10 19:00:00'),
+(11,10,9,'2026-06-11 20:00:00'),
+(12,2,24,'2026-06-12 21:00:00');
+
+INSERT INTO Ratings VALUES
+(1,1,13,4.5,'2026-06-01'),
+(2,3,1,5.0,'2026-06-02'),
+(3,4,10,4.0,'2026-06-03'),
+(4,5,15,4.5,'2026-06-04'),
+(5,6,5,4.0,'2026-06-05'),
+(6,7,14,5.0,'2026-06-06'),
+(7,8,7,4.5,'2026-06-07'),
+(8,9,9,4.0,'2026-06-08'),
+(9,10,11,4.5,'2026-06-09'),
+(10,1,22,5.0,'2026-06-10'),
+(11,3,2,4.5,'2026-06-11'),
+(12,5,16,4.0,'2026-06-12');
+
+SHOW TABLES;
+
+SELECT 'Users' AS Table_Name, COUNT(*) AS Total FROM Users
+UNION ALL
+SELECT 'Profiles', COUNT(*) FROM Profiles
+UNION ALL
+SELECT 'Plans', COUNT(*) FROM Plans
+UNION ALL
+SELECT 'Subscriptions', COUNT(*) FROM Subscriptions
+UNION ALL
+SELECT 'Payments', COUNT(*) FROM Payments
+UNION ALL
+SELECT 'Content', COUNT(*) FROM Content
+UNION ALL
+SELECT 'Genres', COUNT(*) FROM Genres
+UNION ALL
+SELECT 'Content_Genres', COUNT(*) FROM Content_Genres
+UNION ALL
+SELECT 'Languages', COUNT(*) FROM Languages
+UNION ALL
+SELECT 'Content_Languages', COUNT(*) FROM Content_Languages
+UNION ALL
+SELECT 'Seasons', COUNT(*) FROM Seasons
+UNION ALL
+SELECT 'Episodes', COUNT(*) FROM Episodes
+UNION ALL
+SELECT 'Sports', COUNT(*) FROM Sports
+UNION ALL
+SELECT 'Sports_Content', COUNT(*) FROM Sports_Content
+UNION ALL
+SELECT 'Viewing_History', COUNT(*) FROM Viewing_History
+UNION ALL
+SELECT 'Watchlist', COUNT(*) FROM Watchlist
+UNION ALL
+SELECT 'Ratings', COUNT(*) FROM Ratings;
+
+SELECT * FROM Languages;
+-- ========================================================================================
+
+mysql> SELECT * FROM Languages;
++-------------+---------------+---------------+
+| language_id | language_name | language_code |
++-------------+---------------+---------------+
+|           1 | Telugu        | te            |
+|           2 | Hindi         | hi            |
+|           3 | Tamil         | ta            |
+|           4 | Malayalam     | ml            |
+|           5 | Kannada       | kn            |
+|           6 | English       | en            |
+|           7 | Korean        | ko            |
+|           8 | Chinese       | zh            |
+|           9 | Japanese      | ja            |
+|          10 | Thai          | th            |
+|          11 | French        | fr            |
+|          12 | Spanish       | es            |
+|          13 | German        | de            |
+|          14 | Bengali       | bn            |
+|          15 | Marathi       | mr            |
++-------------+---------------+---------------+
+15 rows in set (0.00 sec)
+
+mysql> USE JioHotstar_DB;
+Database changed
+mysql>
+mysql> -- 1. Users
+mysql> SELECT * FROM Users;
++---------+-----------------+--------------------+--------------+---------------------+----------------+
+| user_id | full_name       | email              | phone_number | registration_date   | account_status |
++---------+-----------------+--------------------+--------------+---------------------+----------------+
+|       1 | Arjun Kumar     | arjun@gmail.com    | 9876500001   | 2026-01-10 10:00:00 | Active         |
+|       2 | Priya Sharma    | priya@gmail.com    | 9876500002   | 2026-01-15 11:30:00 | Active         |
+|       3 | Rahul Reddy     | rahul@gmail.com    | 9876500003   | 2026-02-01 09:15:00 | Active         |
+|       4 | Sneha Patel     | sneha@gmail.com    | 9876500004   | 2026-02-12 12:00:00 | Active         |
+|       5 | David Thomas    | david@gmail.com    | 9876500005   | 2026-03-05 14:20:00 | Active         |
+|       6 | Meera Nair      | meera@gmail.com    | 9876500006   | 2026-03-10 16:00:00 | Active         |
+|       7 | Karthik Rao     | karthik@gmail.com  | 9876500007   | 2026-04-01 10:30:00 | Active         |
+|       8 | Ananya Das      | ananya@gmail.com   | 9876500008   | 2026-04-15 13:00:00 | Inactive       |
+|       9 | Vikram Singh    | vikram@gmail.com   | 9876500009   | 2026-05-01 08:45:00 | Active         |
+|      10 | Isabella Martin | isabella@gmail.com | 9876500010   | 2026-05-20 17:00:00 | Active         |
++---------+-----------------+--------------------+--------------+---------------------+----------------+
+10 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 2. Profiles
+mysql> SELECT * FROM Profiles;
++------------+---------+-----------------------+--------------+-----------------+---------------------+
+| profile_id | user_id | preferred_language_id | profile_name | is_kids_profile | created_at          |
++------------+---------+-----------------------+--------------+-----------------+---------------------+
+|          1 |       1 |                     1 | Arjun        |               0 | 2026-01-10 10:10:00 |
+|          2 |       1 |                     2 | Arjun Kids   |               1 | 2026-01-10 10:15:00 |
+|          3 |       2 |                     7 | Priya        |               0 | 2026-01-15 11:40:00 |
+|          4 |       2 |                     6 | Family       |               0 | 2026-01-15 11:45:00 |
+|          5 |       3 |                     1 | Rahul        |               0 | 2026-02-01 09:30:00 |
+|          6 |       4 |                     8 | Sneha        |               0 | 2026-02-12 12:15:00 |
+|          7 |       5 |                     6 | David        |               0 | 2026-03-05 14:30:00 |
+|          8 |       6 |                     4 | Meera        |               0 | 2026-03-10 16:15:00 |
+|          9 |       7 |                     9 | Karthik      |               0 | 2026-04-01 10:45:00 |
+|         10 |       8 |                    10 | Ananya       |               0 | 2026-04-15 13:15:00 |
+|         11 |       9 |                    12 | Vikram       |               0 | 2026-05-01 09:00:00 |
+|         12 |      10 |                    11 | Isabella     |               0 | 2026-05-20 17:15:00 |
++------------+---------+-----------------------+--------------+-----------------+---------------------+
+12 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 3. Plans
+mysql> SELECT * FROM Plans;
++---------+----------------+---------------+---------+--------------+---------------+--------------+-------------+
+| plan_id | plan_name      | billing_cycle | price   | device_limit | video_quality | ads_included | plan_status |
++---------+----------------+---------------+---------+--------------+---------------+--------------+-------------+
+|       1 | Mobile         | Monthly       |  149.00 |            1 | SD            |            1 | Active      |
+|       2 | Super          | Monthly       |  299.00 |            2 | Full HD       |            1 | Active      |
+|       3 | Premium        | Monthly       |  499.00 |            4 | 4K            |            0 | Active      |
+|       4 | Mobile Annual  | Yearly        |  899.00 |            1 | SD            |            1 | Active      |
+|       5 | Super Annual   | Yearly        | 1499.00 |            2 | Full HD       |            1 | Active      |
+|       6 | Premium Annual | Yearly        | 2999.00 |            4 | 4K            |            0 | Active      |
++---------+----------------+---------------+---------+--------------+---------------+--------------+-------------+
+6 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 4. Subscriptions
+mysql> SELECT * FROM Subscriptions;
++-----------------+---------+---------+------------+------------+---------------------+
+| subscription_id | user_id | plan_id | start_date | end_date   | subscription_status |
++-----------------+---------+---------+------------+------------+---------------------+
+|               1 |       1 |       3 | 2026-01-10 | 2027-01-09 | Active              |
+|               2 |       2 |       2 | 2026-01-15 | 2027-01-14 | Active              |
+|               3 |       3 |       1 | 2026-02-01 | 2026-03-01 | Expired             |
+|               4 |       4 |       3 | 2026-02-12 | 2027-02-11 | Active              |
+|               5 |       5 |       5 | 2026-03-05 | 2027-03-04 | Active              |
+|               6 |       6 |       2 | 2026-03-10 | 2026-04-10 | Expired             |
+|               7 |       7 |       6 | 2026-04-01 | 2027-03-31 | Active              |
+|               8 |       8 |       1 | 2026-04-15 | 2026-05-15 | Expired             |
+|               9 |       9 |       4 | 2026-05-01 | 2027-04-30 | Active              |
+|              10 |      10 |       3 | 2026-05-20 | 2027-05-19 | Active              |
++-----------------+---------+---------+------------+------------+---------------------+
+10 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 5. Payments
+mysql> SELECT * FROM Payments;
++------------+-----------------+---------+---------------------+----------------+----------------+-----------------------+
+| payment_id | subscription_id | amount  | payment_date        | payment_method | payment_status | transaction_reference |
++------------+-----------------+---------+---------------------+----------------+----------------+-----------------------+
+|          1 |               1 |  499.00 | 2026-01-10 10:05:00 | UPI            | Success        | TXN1001               |
+|          2 |               2 |  299.00 | 2026-01-15 11:35:00 | Card           | Success        | TXN1002               |
+|          3 |               3 |  149.00 | 2026-02-01 09:20:00 | UPI            | Success        | TXN1003               |
+|          4 |               4 |  499.00 | 2026-02-12 12:05:00 | Net Banking    | Success        | TXN1004               |
+|          5 |               5 | 1499.00 | 2026-03-05 14:25:00 | UPI            | Success        | TXN1005               |
+|          6 |               6 |  299.00 | 2026-03-10 16:05:00 | Card           | Success        | TXN1006               |
+|          7 |               7 | 2999.00 | 2026-04-01 10:35:00 | UPI            | Success        | TXN1007               |
+|          8 |               8 |  149.00 | 2026-04-15 13:05:00 | Card           | Failed         | TXN1008               |
+|          9 |               9 |  899.00 | 2026-05-01 08:50:00 | UPI            | Success        | TXN1009               |
+|         10 |              10 |  499.00 | 2026-05-20 17:05:00 | Card           | Success        | TXN1010               |
++------------+-----------------+---------+---------------------+----------------+----------------+-----------------------+
+10 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 6. Content
+mysql> SELECT * FROM Content;
++------------+-------------+----------------------------+------------------------------------------------------------------------+--------------+--------------+------------------+-----------------+------------+----------------+
+| content_id | language_id | title                      | description                                                            | content_type | release_year | duration_minutes | maturity_rating | is_premium | content_status |
++------------+-------------+----------------------------+------------------------------------------------------------------------+--------------+--------------+------------------+-----------------+------------+----------------+
+|          1 |           7 | Crash Landing on You       | A South Korean heiress lands in North Korea and meets an army officer. | Series       |         2019 |             NULL | 13+             |          1 | Active         |
+|          2 |           7 | Business Proposal          | A woman goes on a blind date and meets her company CEO.                | Series       |         2022 |             NULL | 13+             |          1 | Active         |
+|          3 |           7 | Queen of Tears             | A married couple faces relationship challenges.                        | Series       |         2024 |             NULL | 13+             |          1 | Active         |
+|          4 |           7 | Goblin                     | An immortal being searches for a human bride.                          | Series       |         2016 |             NULL | 13+             |          1 | Active         |
+|          5 |           8 | The Wandering Earth        | Humanity attempts to move Earth away from an expanding Sun.            | Movie        |         2019 |              125 | 13+             |          1 | Active         |
+|          6 |           8 | Hi Mom                     | A woman travels back in time to meet her mother.                       | Movie        |         2021 |              128 | U               |          0 | Active         |
+|          7 |           9 | Your Name                  | Two teenagers mysteriously begin switching bodies.                     | Movie        |         2016 |              106 | U               |          0 | Active         |
+|          8 |           9 | Spirited Away              | A young girl enters a mysterious world of spirits.                     | Movie        |         2001 |              125 | U               |          0 | Active         |
+|          9 |          10 | Bad Genius                 | Students become involved in an examination cheating scheme.            | Movie        |         2017 |              130 | 13+             |          0 | Active         |
+|         10 |          11 | The Intouchables           | An unlikely friendship develops between two men.                       | Movie        |         2011 |              112 | 13+             |          0 | Active         |
+|         11 |          12 | The Invisible Guest        | A businessman tries to prove his innocence.                            | Movie        |         2016 |              106 | 16+             |          1 | Active         |
+|         12 |          13 | Good Bye Lenin!            | A son protects his mother from political changes.                      | Movie        |         2003 |              121 | 13+             |          0 | Active         |
+|         13 |           6 | Inception                  | A thief enters dreams to extract and plant information.                | Movie        |         2010 |              148 | 13+             |          1 | Active         |
+|         14 |           2 | Dangal                     | A father trains his daughters to become professional wrestlers.        | Movie        |         2016 |              161 | U               |          0 | Active         |
+|         15 |           1 | Mahanati                   | A biographical drama about a celebrated Indian actress.                | Movie        |         2018 |              177 | U               |          0 | Active         |
+|         16 |           3 | Vikram                     | An investigation uncovers a dangerous criminal network.                | Movie        |         2022 |              175 | 16+             |          1 | Active         |
+|         17 |           4 | Drishyam                   | A father tries to protect his family.                                  | Movie        |         2013 |              160 | 13+             |          0 | Active         |
+|         18 |           5 | Kantara                    | A village story involving tradition and faith.                         | Movie        |         2022 |              148 | 16+             |          1 | Active         |
+|         19 |           6 | Cricket World Cup Live     | Live coverage of an international cricket event.                       | Live Sports  |         2026 |             NULL | U               |          1 | Active         |
+|         20 |           6 | Football Championship Live | Live coverage of a football championship.                              | Live Sports  |         2026 |             NULL | U               |          1 | Active         |
+|         21 |           6 | Tennis Grand Slam Live     | Live coverage of a tennis championship.                                | Live Sports  |         2026 |             NULL | U               |          1 | Active         |
+|         22 |           1 | RRR                        | Two revolutionaries fight for freedom and friendship.                  | Movie        |         2022 |              187 | 13+             |          1 | Active         |
+|         23 |           2 | 3 Idiots                   | Three engineering students challenge traditional education.            | Movie        |         2009 |              170 | U               |          0 | Active         |
+|         24 |           6 | Planet Earth               | A documentary exploring wildlife and natural habitats.                 | Series       |         2006 |             NULL | U               |          0 | Active         |
++------------+-------------+----------------------------+------------------------------------------------------------------------+--------------+--------------+------------------+-----------------+------------+----------------+
+24 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 7. Genres
+mysql> SELECT * FROM Genres;
++----------+-------------+----------------------------------------+
+| genre_id | genre_name  | description                            |
++----------+-------------+----------------------------------------+
+|        1 | Romance     | Romantic stories and relationships     |
+|        2 | Drama       | Emotional and character-driven stories |
+|        3 | Comedy      | Humorous entertainment                 |
+|        4 | Action      | Action-packed entertainment            |
+|        5 | Thriller    | Suspense and mystery                   |
+|        6 | Sci-Fi      | Science fiction                        |
+|        7 | Animation   | Animated films and series              |
+|        8 | Adventure   | Adventure-based stories                |
+|        9 | Sports      | Sports-related entertainment           |
+|       10 | Documentary | Non-fiction educational content        |
+|       11 | Biography   | Stories based on real people           |
+|       12 | Family      | Family-friendly entertainment          |
++----------+-------------+----------------------------------------+
+12 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 8. Content_Genres
+mysql> SELECT * FROM Content_Genres;
++------------+----------+
+| content_id | genre_id |
++------------+----------+
+|          1 |        1 |
+|          2 |        1 |
+|          3 |        1 |
+|          4 |        1 |
+|          7 |        1 |
+|          1 |        2 |
+|          3 |        2 |
+|          6 |        2 |
+|          9 |        2 |
+|         10 |        2 |
+|         11 |        2 |
+|         12 |        2 |
+|         15 |        2 |
+|         17 |        2 |
+|         22 |        2 |
+|         23 |        2 |
+|          2 |        3 |
+|          6 |        3 |
+|         10 |        3 |
+|         12 |        3 |
+|         23 |        3 |
+|         13 |        4 |
+|         16 |        4 |
+|         18 |        4 |
+|         22 |        4 |
+|          9 |        5 |
+|         11 |        5 |
+|         16 |        5 |
+|         17 |        5 |
+|          5 |        6 |
+|         13 |        6 |
+|          7 |        7 |
+|          8 |        7 |
+|          4 |        8 |
+|          5 |        8 |
+|          8 |        8 |
+|         18 |        8 |
+|         14 |        9 |
+|         19 |        9 |
+|         20 |        9 |
+|         21 |        9 |
+|         24 |       10 |
+|         14 |       11 |
+|         15 |       11 |
+|         24 |       12 |
++------------+----------+
+45 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 9. Languages
+mysql> SELECT * FROM Languages;
++-------------+---------------+---------------+
+| language_id | language_name | language_code |
++-------------+---------------+---------------+
+|           1 | Telugu        | te            |
+|           2 | Hindi         | hi            |
+|           3 | Tamil         | ta            |
+|           4 | Malayalam     | ml            |
+|           5 | Kannada       | kn            |
+|           6 | English       | en            |
+|           7 | Korean        | ko            |
+|           8 | Chinese       | zh            |
+|           9 | Japanese      | ja            |
+|          10 | Thai          | th            |
+|          11 | French        | fr            |
+|          12 | Spanish       | es            |
+|          13 | German        | de            |
+|          14 | Bengali       | bn            |
+|          15 | Marathi       | mr            |
++-------------+---------------+---------------+
+15 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 10. Content_Languages
+mysql> SELECT * FROM Content_Languages;
++------------+-------------+
+| content_id | language_id |
++------------+-------------+
+|         13 |           1 |
+|         15 |           1 |
+|         22 |           1 |
+|          1 |           2 |
+|          2 |           2 |
+|          3 |           2 |
+|          5 |           2 |
+|          7 |           2 |
+|          9 |           2 |
+|         11 |           2 |
+|         13 |           2 |
+|         14 |           2 |
+|         15 |           2 |
+|         16 |           2 |
+|         17 |           2 |
+|         18 |           2 |
+|         22 |           2 |
+|         23 |           2 |
+|         16 |           3 |
+|         17 |           4 |
+|         18 |           5 |
+|          1 |           6 |
+|          2 |           6 |
+|          3 |           6 |
+|          4 |           6 |
+|          5 |           6 |
+|          6 |           6 |
+|          7 |           6 |
+|          8 |           6 |
+|          9 |           6 |
+|         10 |           6 |
+|         11 |           6 |
+|         12 |           6 |
+|         13 |           6 |
+|         14 |           6 |
+|         15 |           6 |
+|         16 |           6 |
+|         18 |           6 |
+|         19 |           6 |
+|         20 |           6 |
+|         21 |           6 |
+|         22 |           6 |
+|         23 |           6 |
+|         24 |           6 |
+|          1 |           7 |
+|          2 |           7 |
+|          3 |           7 |
+|          4 |           7 |
+|          5 |           8 |
+|          6 |           8 |
+|          7 |           9 |
+|          8 |           9 |
+|          9 |          10 |
+|         10 |          11 |
+|         11 |          12 |
+|         12 |          13 |
++------------+-------------+
+56 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 11. Seasons
+mysql> SELECT * FROM Seasons;
++-----------+------------+---------------+---------------------------------+
+| season_id | content_id | season_number | season_title                    |
++-----------+------------+---------------+---------------------------------+
+|         1 |          1 |             1 | Crash Landing on You - Season 1 |
+|         2 |          2 |             1 | Business Proposal - Season 1    |
+|         3 |          3 |             1 | Queen of Tears - Season 1       |
+|         4 |          4 |             1 | Goblin - Season 1               |
+|         5 |         24 |             1 | Planet Earth - Season 1         |
++-----------+------------+---------------+---------------------------------+
+5 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 12. Episodes
+mysql> SELECT * FROM Episodes;
++------------+-----------+----------------+----------------------------+------------------+
+| episode_id | season_id | episode_number | episode_title              | duration_minutes |
++------------+-----------+----------------+----------------------------+------------------+
+|          1 |         1 |              1 | An Unexpected Landing      |               72 |
+|          2 |         1 |              2 | A New World                |               75 |
+|          3 |         1 |              3 | The Secret                 |               78 |
+|          4 |         2 |              1 | The Blind Date             |               60 |
+|          5 |         2 |              2 | The CEO                    |               62 |
+|          6 |         2 |              3 | A Complicated Relationship |               61 |
+|          7 |         3 |              1 | The Married Couple         |               75 |
+|          8 |         3 |              2 | A Difficult Situation      |               78 |
+|          9 |         4 |              1 | The Immortal               |               70 |
+|         10 |         4 |              2 | The Bride                  |               72 |
+|         11 |         5 |              1 | From Pole to Pole          |               50 |
+|         12 |         5 |              2 | Mountains                  |               50 |
++------------+-----------+----------------+----------------------------+------------------+
+12 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 13. Sports
+mysql> SELECT * FROM Sports;
++----------+------------+
+| sport_id | sport_name |
++----------+------------+
+|        5 | Badminton  |
+|        1 | Cricket    |
+|        2 | Football   |
+|        4 | Kabaddi    |
+|        3 | Tennis     |
++----------+------------+
+5 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 14. Sports_Content
+mysql> SELECT * FROM Sports_Content;
++------------------+------------+----------+-------------------------------------+------------+------------+------------------+----------------+------------------+
+| sport_content_id | content_id | sport_id | event_name                          | event_date | start_time | duration_minutes | venue          | streaming_status |
++------------------+------------+----------+-------------------------------------+------------+------------+------------------+----------------+------------------+
+|                1 |         19 |        1 | International Cricket Championship  | 2026-12-20 | 14:00:00   |              240 | Mumbai Stadium | Upcoming         |
+|                2 |         20 |        2 | International Football Championship | 2026-12-21 | 19:30:00   |              120 | Delhi Stadium  | Upcoming         |
+|                3 |         21 |        3 | International Tennis Championship   | 2026-12-22 | 16:00:00   |              180 | London Arena   | Upcoming         |
++------------------+------------+----------+-------------------------------------+------------+------------+------------------+----------------+------------------+
+3 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 15. Viewing_History
+mysql> SELECT * FROM Viewing_History;
++------------+------------+------------+------------+---------------------+------------------------+
+| history_id | profile_id | content_id | episode_id | watch_date          | watch_duration_minutes |
++------------+------------+------------+------------+---------------------+------------------------+
+|          1 |          1 |         13 |       NULL | 2026-06-01 20:00:00 |                    120 |
+|          2 |          3 |       NULL |          1 | 2026-06-02 19:00:00 |                     65 |
+|          3 |          3 |       NULL |          2 | 2026-06-03 19:30:00 |                     70 |
+|          4 |          4 |         10 |       NULL | 2026-06-04 21:00:00 |                    112 |
+|          5 |          5 |         15 |       NULL | 2026-06-05 20:00:00 |                    150 |
+|          6 |          6 |          5 |       NULL | 2026-06-06 18:00:00 |                    100 |
+|          7 |          7 |         14 |       NULL | 2026-06-07 20:00:00 |                    160 |
+|          8 |          8 |       NULL |         11 | 2026-06-08 17:00:00 |                     45 |
+|          9 |          9 |          7 |       NULL | 2026-06-09 21:00:00 |                    106 |
+|         10 |         10 |          9 |       NULL | 2026-06-10 19:00:00 |                    130 |
+|         11 |          1 |       NULL |          4 | 2026-06-11 20:00:00 |                     55 |
+|         12 |          3 |         11 |       NULL | 2026-06-12 21:00:00 |                     95 |
+|         13 |          5 |         22 |       NULL | 2026-06-13 20:00:00 |                    170 |
+|         14 |          7 |       NULL |          7 | 2026-06-14 19:00:00 |                     70 |
+|         15 |          9 |         18 |       NULL | 2026-06-15 20:00:00 |                    140 |
+|         16 |          4 |         19 |       NULL | 2026-06-16 14:00:00 |                     90 |
++------------+------------+------------+------------+---------------------+------------------------+
+16 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 16. Watchlist
+mysql> SELECT * FROM Watchlist;
++--------------+------------+------------+---------------------+
+| watchlist_id | profile_id | content_id | added_date          |
++--------------+------------+------------+---------------------+
+|            1 |          1 |          1 | 2026-06-01 10:00:00 |
+|            2 |          1 |          5 | 2026-06-02 11:00:00 |
+|            3 |          3 |         13 | 2026-06-03 12:00:00 |
+|            4 |          3 |          7 | 2026-06-04 13:00:00 |
+|            5 |          4 |         14 | 2026-06-05 14:00:00 |
+|            6 |          5 |          2 | 2026-06-06 15:00:00 |
+|            7 |          6 |         10 | 2026-06-07 16:00:00 |
+|            8 |          7 |         11 | 2026-06-08 17:00:00 |
+|            9 |          8 |          8 | 2026-06-09 18:00:00 |
+|           10 |          9 |         16 | 2026-06-10 19:00:00 |
+|           11 |         10 |          9 | 2026-06-11 20:00:00 |
+|           12 |          2 |         24 | 2026-06-12 21:00:00 |
++--------------+------------+------------+---------------------+
+12 rows in set (0.00 sec)
+mysql> -- 17. Ratings
+mysql> SELECT * FROM Ratings;
++-----------+------------+------------+--------------+-------------+
+| rating_id | profile_id | content_id | rating_value | rating_date |
++-----------+------------+------------+--------------+-------------+
+|         1 |          1 |         13 |          4.5 | 2026-06-01  |
+|         2 |          3 |          1 |          5.0 | 2026-06-02  |
+|         3 |          4 |         10 |          4.0 | 2026-06-03  |
+|         4 |          5 |         15 |          4.5 | 2026-06-04  |
+|         5 |          6 |          5 |          4.0 | 2026-06-05  |
+|         6 |          7 |         14 |          5.0 | 2026-06-06  |
+|         7 |          8 |          7 |          4.5 | 2026-06-07  |
+|         8 |          9 |          9 |          4.0 | 2026-06-08  |
+|         9 |         10 |         11 |          4.5 | 2026-06-09  |
+|        10 |          1 |         22 |          5.0 | 2026-06-10  |
+|        11 |          3 |          2 |          4.5 | 2026-06-11  |
+|        12 |          5 |         16 |          4.0 | 2026-06-12  |
++-----------+------------+------------+--------------+-------------+
+12 rows in set (0.00 sec)
+
+-- ========================================================================================
+1. Create a view to display all active content available on JioHotstar.
+
+CREATE VIEW Active_Content AS
+SELECT
+    content_id,
+    title,
+    content_type,
+    release_year,
+    maturity_rating
+FROM Content
+WHERE content_status = 'Active';
+
+SELECT * FROM Active_Content;
+
+2. Create a view to display user details along with their subscription plan name, price, and subscription status.
+
+CREATE VIEW User_Subscription_Details AS
+SELECT
+    U.user_id,
+    U.full_name,
+    P.plan_name,
+    P.price,
+    S.start_date,
+    S.end_date,
+    S.subscription_status
+FROM Users U
+JOIN Subscriptions S
+ON U.user_id = S.user_id
+JOIN Plans P
+ON S.plan_id = P.plan_id;
+
+SELECT * FROM User_Subscription_Details;
+
+3. Create a view to display each content title along with its available audio languages.
+
+CREATE VIEW Content_Available_Languages AS
+SELECT
+    C.title,
+    L.language_name
+FROM Content C
+JOIN Content_Languages CL
+ON C.content_id = CL.content_id
+JOIN Languages L
+ON CL.language_id = L.language_id;
+
+SELECT * FROM Content_Available_Languages;
+
+4. Create a view to display each content title, its average rating, and total number of ratings.
+
+CREATE VIEW Content_Rating_Summary AS
+SELECT
+    C.content_id,
+    C.title,
+    AVG(R.rating_value) AS Average_Rating,
+    COUNT(R.rating_id) AS Total_Ratings
+FROM Content C
+LEFT JOIN Ratings R
+ON C.content_id = R.content_id
+GROUP BY C.content_id, C.title;
+
+SELECT * FROM Content_Rating_Summary;
+
+5. Create a view to display each profile's name, total number of viewing sessions, and total watch time.
+
+CREATE VIEW Profile_Watch_Summary AS
+SELECT
+    P.profile_id,
+    P.profile_name,
+    COUNT(VH.history_id) AS Total_Watch_Sessions,
+    SUM(VH.watch_duration_minutes) AS Total_Watch_Minutes
+FROM Profiles P
+LEFT JOIN Viewing_History VH
+ON P.profile_id = VH.profile_id
+GROUP BY P.profile_id, P.profile_name;
+
+SELECT * FROM Profile_Watch_Summary;
+
+6. Display each genre along with the total number of content items associated with it.
+
+SELECT
+    G.genre_name,
+    COUNT(CG.content_id) AS Total_Content
+FROM Genres G
+LEFT JOIN Content_Genres CG
+ON G.genre_id = CG.genre_id
+GROUP BY G.genre_id, G.genre_name;
+
+7. Display each content title along with its average user rating.
+
+SELECT
+    C.title,
+    AVG(R.rating_value) AS Average_Rating
+FROM Content C
+LEFT JOIN Ratings R
+ON C.content_id = R.content_id
+GROUP BY C.content_id, C.title;
+
+
+8. Display the total successful payment amount collected for each subscription plan.
+
+SELECT
+    P.plan_name,
+    SUM(PY.amount) AS Total_Revenue
+FROM Plans P
+LEFT JOIN Subscriptions S
+ON P.plan_id = S.plan_id
+LEFT JOIN Payments PY
+ON S.subscription_id = PY.subscription_id
+WHERE PY.payment_status = 'Success'
+GROUP BY P.plan_id, P.plan_name;
+
+
+9. Display each user along with the total number of profiles created under their account.
+
+SELECT
+    U.user_id,
+    U.full_name,
+    COUNT(P.profile_id) AS Total_Profiles
+FROM Users U
+LEFT JOIN Profiles P
+ON U.user_id = P.user_id
+GROUP BY U.user_id, U.full_name;
+
+10. Display each content title along with the total viewing time recorded for it.
+
+SELECT
+    C.title,
+    SUM(VH.watch_duration_minutes) AS Total_Watch_Minutes
+FROM Content C
+LEFT JOIN Viewing_History VH
+ON C.content_id = VH.content_id
+GROUP BY C.content_id, C.title;
+
+11. Display each subscription plan along with the total number of subscriptions purchased.
+
+SELECT
+    P.plan_name,
+    COUNT(S.subscription_id) AS Total_Subscriptions
+FROM Plans P
+LEFT JOIN Subscriptions S
+ON P.plan_id = S.plan_id
+GROUP BY P.plan_id, P.plan_name;
+
+12. Display each language along with the total number of content items available in that language.
+
+SELECT
+    L.language_name,
+    COUNT(CL.content_id) AS Total_Content
+FROM Languages L
+LEFT JOIN Content_Languages CL
+ON L.language_id = CL.language_id
+GROUP BY L.language_id, L.language_name;
+
+13. Display each content title along with the total number of viewing sessions and average viewing duration.
+
+SELECT
+    C.title,
+    COUNT(VH.history_id) AS Total_Viewing_Sessions,
+    AVG(VH.watch_duration_minutes) AS Average_Watch_Minutes
+FROM Content C
+LEFT JOIN Viewing_History VH
+ON C.content_id = VH.content_id
+GROUP BY C.content_id, C.title;
+
+14. Find the content whose average rating is greater than the overall average rating of all content.
+
+SELECT
+    C.title,
+    AVG(R.rating_value) AS Average_Rating
+FROM Content C
+JOIN Ratings R
+ON C.content_id = R.content_id
+GROUP BY C.content_id, C.title
+HAVING AVG(R.rating_value) >
+(
+    SELECT AVG(rating_value)
+    FROM Ratings
+);
+
+15. Display the users who currently have an active subscription.
+
+SELECT
+    user_id,
+    full_name
+FROM Users
+WHERE user_id IN
+(
+    SELECT user_id
+    FROM Subscriptions
+    WHERE subscription_status = 'Active'
+);
+
+16. Find the content items that have never been added to any user's watchlist.
+
+SELECT
+    content_id,
+    title
+FROM Content
+WHERE content_id NOT IN
+(
+    SELECT content_id
+    FROM Watchlist
+);
+
+17. Display users whose total successful payment amount is greater than the average successful payment amount per user.
+
+SELECT
+    U.user_id,
+    U.full_name,
+    SUM(PY.amount) AS Total_Payment
+FROM Users U
+JOIN Subscriptions S
+ON U.user_id = S.user_id
+JOIN Payments PY
+ON S.subscription_id = PY.subscription_id
+WHERE PY.payment_status = 'Success'
+GROUP BY U.user_id, U.full_name
+HAVING SUM(PY.amount) >
+(
+    SELECT AVG(User_Total)
+    FROM
+    (
+        SELECT
+            S.user_id,
+            SUM(PY.amount) AS User_Total
+        FROM Subscriptions S
+        JOIN Payments PY
+        ON S.subscription_id = PY.subscription_id
+        WHERE PY.payment_status = 'Success'
+        GROUP BY S.user_id
+    ) AS Payment_Summary
+);
+
+18. Find the genres that contain more content items than the average content count across genres.
+
+SELECT
+    G.genre_name,
+    COUNT(CG.content_id) AS Total_Content
+FROM Genres G
+JOIN Content_Genres CG
+ON G.genre_id = CG.genre_id
+GROUP BY G.genre_id, G.genre_name
+HAVING COUNT(CG.content_id) >
+(
+    SELECT AVG(Genre_Count)
+    FROM
+    (
+        SELECT COUNT(content_id) AS Genre_Count
+        FROM Content_Genres
+        GROUP BY genre_id
+    ) AS Genre_Summary
+);
+
+19. Display movies whose duration is greater than the average duration of all movies.
+
+SELECT
+    title,
+    duration_minutes
+FROM Content
+WHERE content_type = 'Movie'
+AND duration_minutes >
+(
+    SELECT AVG(duration_minutes)
+    FROM Content
+    WHERE content_type = 'Movie'
+);
+
+20. Find the profiles that have watched at least one episode of a Korean series.
+
+SELECT
+    P.profile_id,
+    P.profile_name
+FROM Profiles P
+WHERE EXISTS
+(
+    SELECT 1
+    FROM Viewing_History VH
+    JOIN Episodes E
+    ON VH.episode_id = E.episode_id
+    JOIN Seasons S
+    ON E.season_id = S.season_id
+    JOIN Content C
+    ON S.content_id = C.content_id
+    JOIN Languages L
+    ON C.language_id = L.language_id
+    WHERE VH.profile_id = P.profile_id
+    AND L.language_name = 'Korean'
+);
+
+21. Create a BEFORE INSERT trigger on the Ratings table to prevent users from entering ratings outside the range of 1 to 5.
+
+DELIMITER //
+
+CREATE TRIGGER Validate_Rating_Insert
+BEFORE INSERT ON Ratings
+FOR EACH ROW
+BEGIN
+    IF NEW.rating_value < 1 OR NEW.rating_value > 5 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Rating must be between 1 and 5';
+    END IF;
+END //
+
+DELIMITER ;
+
+22. Create a BEFORE UPDATE trigger on the Ratings table to prevent users from updating ratings to values outside the range of 1 to 5.
+
+DELIMITER //
+
+CREATE TRIGGER Validate_Rating_Update
+BEFORE UPDATE ON Ratings
+FOR EACH ROW
+BEGIN
+    IF NEW.rating_value < 1 OR NEW.rating_value > 5 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Updated rating must be between 1 and 5';
+    END IF;
+END //
+
+DELIMITER ;
+
+23. Create a BEFORE INSERT trigger on the Subscriptions table to ensure that the subscription end date is later than the start date.
+
+DELIMITER //
+
+CREATE TRIGGER Validate_Subscription_Dates
+BEFORE INSERT ON Subscriptions
+FOR EACH ROW
+BEGIN
+    IF NEW.end_date IS NOT NULL
+       AND NEW.end_date <= NEW.start_date THEN
+
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'End date must be after start date';
+
+    END IF;
+END //
+
+DELIMITER ;
+
+24. Create a BEFORE INSERT trigger on the Viewing_History table to prevent users from entering zero or negative viewing durations.
+
+DELIMITER //
+
+CREATE TRIGGER Validate_Viewing_Duration
+BEFORE INSERT ON Viewing_History
+FOR EACH ROW
+BEGIN
+    IF NEW.watch_duration_minutes <= 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Watch duration must be greater than zero';
+    END IF;
+END //
+
+DELIMITER ;
+
+25. Create a BEFORE UPDATE trigger on the Payments table to ensure that the payment status is either 'Success', 'Failed', or 'Pending'.
+
+DELIMITER //
+
+CREATE TRIGGER Validate_Payment_Status
+BEFORE UPDATE ON Payments
+FOR EACH ROW
+BEGIN
+    IF NEW.payment_status NOT IN ('Success', 'Failed', 'Pending') THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Invalid payment status';
+    END IF;
+END //
+
+DELIMITER ;
+
+26. Create a stored procedure that accepts a content type as input and displays all content belonging to that type.
+
+DELIMITER //
+
+CREATE PROCEDURE Get_Content_By_Type(
+    IN p_content_type VARCHAR(30)
+)
+BEGIN
+    SELECT
+        content_id,
+        title,
+        release_year,
+        maturity_rating
+    FROM Content
+    WHERE content_type = p_content_type;
+END //
+
+DELIMITER ;
+
+CALL Get_Content_By_Type('Movie');
+
+CALL Get_Content_By_Type('Series');
+
+27. Create a stored procedure that accepts a profile ID and displays the complete viewing history of that profile.
+
+DELIMITER //
+
+CREATE PROCEDURE Get_Profile_History(
+    IN p_profile_id INT
+)
+BEGIN
+    SELECT
+        VH.history_id,
+        P.profile_name,
+        C.title AS Content_Title,
+        E.episode_title,
+        VH.watch_date,
+        VH.watch_duration_minutes
+    FROM Viewing_History VH
+    JOIN Profiles P
+    ON VH.profile_id = P.profile_id
+    LEFT JOIN Content C
+    ON VH.content_id = C.content_id
+    LEFT JOIN Episodes E
+    ON VH.episode_id = E.episode_id
+    WHERE VH.profile_id = p_profile_id;
+END //
+
+DELIMITER ;
+
+CALL Get_Profile_History(3);
+
+28. Create a stored procedure that accepts a content ID and returns its average rating using an OUT parameter.
+
+DELIMITER //
+
+CREATE PROCEDURE Get_Average_Rating(
+    IN p_content_id INT,
+    OUT p_avg_rating DECIMAL(4,2)
+)
+BEGIN
+    SELECT COALESCE(AVG(rating_value), 0)
+    INTO p_avg_rating
+    FROM Ratings
+    WHERE content_id = p_content_id;
+END //
+
+DELIMITER ;
+
+CALL Get_Average_Rating(1, @average);
+
+SELECT @average AS Average_Rating;
+
+29. Create a stored procedure to add a particular content item to a profile's watchlist by accepting the required details as input parameters.
+
+DELIMITER //
+
+CREATE PROCEDURE Add_To_Watchlist(
+    IN p_watchlist_id INT,
+    IN p_profile_id INT,
+    IN p_content_id INT
+)
+BEGIN
+    INSERT INTO Watchlist
+    (watchlist_id, profile_id, content_id, added_date)
+    VALUES
+    (p_watchlist_id, p_profile_id, p_content_id, NOW());
+END //
+
+DELIMITER ;
+
+CALL Add_To_Watchlist(13, 2, 6);
+
+SELECT * FROM Watchlist;
+
+30. Create a stored procedure to update the subscription status by accepting a subscription ID and the new status as input parameters.
+
+DELIMITER //
+
+CREATE PROCEDURE Update_Subscription_Status(
+    IN p_subscription_id INT,
+    IN p_new_status VARCHAR(20)
+)
+BEGIN
+    UPDATE Subscriptions
+    SET subscription_status = p_new_status
+    WHERE subscription_id = p_subscription_id;
+END //
+
+DELIMITER ;
+
+CALL Update_Subscription_Status(3, 'Active');
+
+SELECT * FROM Subscriptions;
